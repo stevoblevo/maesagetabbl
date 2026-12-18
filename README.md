@@ -50,10 +50,11 @@ One screen works too: stops 01 to 04 need nothing else.
 | Path | What |
 |---|---|
 | `web/index.html` | The whole game: one page, built on Depthfield. Also published as a private claude.ai artifact, where it uses the platform's room instead of this server. |
+| `web/woden.html` | Woden Tabble lean back: a rehearsal of the table with a mist display above it. Stand-in games play themselves in the mist and land as cues. Checkpoint 1, 17 Dec 2026. See `docs/woden-tabble.md`. |
 | `web/vendor/depthfield-2.3.0/` | Depthfield's `tokens.css`, `bundle.css` and `bundle.js`, copied unchanged from `stevoblevo/depthfield` at 2.3.0. Pinned by copy until the kit publishes versioned builds (family task F2). |
 | `cmd/tabble` | Go. Serves the page over http and https, relays presence between screens over one event stream, and takes a phone's accelerometer. Standard library only. |
 | `internal/breath` | Go. Turns that accelerometer stream into a breath rate, how sure it is, and a settle figure. |
-| `docs/` | Design notes: the games, the suit's oil, cooling and power. |
+| `docs/` | Design notes: the games, the suit's oil, cooling and power, the Woden Tabble (`woden-tabble.md`) and the cue spec (`cue-spec.md`). |
 
 ## Style
 

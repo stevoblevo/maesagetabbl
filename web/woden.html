@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woden Tabble lean back</title>
+<meta name="claude:search" content="A rehearsal of the Woden Tabble, a massage table with a mist display above it. A stand-in valley match or a stand-in tide ride plays itself in the mist as light on black, and each event lands as a cue on a quilt of cells: a hum, a buzz on phones that can, and a lit spot. One screen can be the mist and another the table, with Stop and a ceiling on the table's screen. A lean-back ambient game, a haptics demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<style>
+/* One night world, by choice: light in fog over a dark table. Layout: the mist fills the screen; the table is a strip that owns Stop. */
+:root { color-scheme: dark; --void: #07110f; --cloth: #0f1d1c; --ink: #e9f5ef; --muted: #93aaa1; --cue: #c9e6ff; --lamp: #f3cf8a; --stop: #ff8f7a;
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html, body { height: 100%; margin: 0; }
+body { background: var(--void); color: var(--ink); font: 16px/1.45 var(--body); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<style>
+#stage { position: fixed; inset: 0; display: grid; grid-template: "mist" 1fr / 1fr; }
+#sky { grid-area: mist; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #000; }
+#mist { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#out { position: absolute; top: 10px; left: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #27443f; background: rgba(7,17,15,.5); color: var(--muted); opacity: .45; }
+body:not([data-role="mist"]) #out { display: none; }
+body[data-role="solo"] #stage { grid-template: "mist" minmax(0, 58fr) "table" minmax(0, 42fr) / minmax(0, 1fr); }
+body[data-role="table"] #stage { grid-template: "table" 1fr / 1fr; }
+body[data-role="table"] #sky { display: none; }
+@media (orientation: landscape) and (min-width: 700px) { body[data-role="solo"] #stage { grid-template: "mist table" minmax(0, 1fr) / minmax(0, 62fr) minmax(0, 38fr); } }
+</style>
+<div id="stage">
+  <div id="sky"><canvas id="mist" aria-label="The mist: the match or the ride, as light on black"></canvas><button id="out" type="button" aria-label="Leave the mist">×</button></div>
+
+  <style>
+  #table { grid-area: table; position: relative; min-height: 0; min-width: 0; background: var(--void); border-top: 1px solid #16302c; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  #bed { position: relative; min-height: 0; min-width: 0; }
+  #quilt { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 8px 12px 12px; }
+  .b { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #27443f; background: #0d1b1a; }
+  .b[aria-pressed="true"] { border-color: var(--lamp); color: var(--lamp); }
+  .b:disabled { opacity: .4; cursor: default; }
+  #stop { background: var(--stop); color: #1a0705; border-color: var(--stop); font-weight: 600; padding: 0 22px; }
+  .grp { display: flex; gap: 6px; align-items: center; }
+  #ceilOut { min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
+  #linked { position: absolute; top: 8px; right: 12px; font-size: 12px; color: var(--muted); }
+  #veil { position: absolute; inset: 0; background: rgba(7,17,15,.94); display: grid; place-content: center; gap: 10px; text-align: center; padding: 16px; }
+  #veil h2 { font: 600 28px/1.1 var(--display); margin: 0; }
+  #veil p { margin: 0; color: var(--muted); max-width: 30ch; }
+  </style>
+  <section id="table" hidden aria-label="The table">
+    <div id="bed"><canvas id="quilt" aria-label="The quilt: lit where a cue lands"></canvas></div>
+    <span id="linked"></span>
+    <div id="bar">
+      <button class="b" id="stop" type="button">Stop</button>
+      <div class="grp" role="group" aria-label="Ceiling"><button class="b" id="ceilDn" type="button" aria-label="Lower the ceiling">−</button><span id="ceilOut">3 of 4</span><button class="b" id="ceilUp" type="button" aria-label="Raise the ceiling">+</button></div>
+      <div class="grp" id="valleyCtl" role="group" aria-label="The valley">
+        <button class="b" data-call="0" type="button" aria-label="Call the left thread" aria-pressed="false">╱</button>
+        <button class="b" data-call="1" type="button" aria-label="Call the middle thread" aria-pressed="true">│</button>
+        <button class="b" data-call="2" type="button" aria-label="Call the right thread" aria-pressed="false">╲</button>
+        <button class="b" id="fold" type="button">Fold</button>
+      </div>
+      <div class="grp" id="tideCtl" role="group" aria-label="The tide" hidden>
+        <button class="b" id="slower" type="button">Slower</button><button class="b" id="faster" type="button">Faster</button>
+      </div>
+      <div class="grp">
+        <button class="b" id="prog" type="button">Tide</button>
+        <button class="b" id="sound" type="button" aria-pressed="true">Sound</button>
+        <button class="b" id="full" type="button">Full screen</button>
+        <button class="b" id="leave" type="button">Leave</button>
+      </div>
+    </div>
+    <div id="veil" hidden role="alertdialog" aria-labelledby="veilT">
+      <h2 id="veilT">Stopped.</h2>
+      <p id="veilNote">Lights out, nothing humming. It starts again from here.</p>
+      <div><button class="b" id="resume" type="button">Resume</button></div>
+    </div>
+  </section>
+</div>
+
+<style>
+#door { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: linear-gradient(rgba(7,17,15,.35), rgba(7,17,15,.8)); overflow: auto; }
+#card { width: min(100%, 30rem); display: grid; gap: 14px; padding: 22px; border-radius: 18px; background: rgba(10,22,21,.9); border: 1px solid #1d3a35; }
+#card .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); margin: 0; }
+#card h1 { font: 600 clamp(34px, 9vw, 52px)/1 var(--display); margin: 0; text-wrap: balance; }
+#card p { margin: 0; color: var(--muted); }
+#card p.lede { color: var(--ink); }
+.pick { display: grid; gap: 8px; }
+.pick .b { text-align: left; padding: 10px 14px; display: grid; gap: 2px; }
+.pick .b small { color: var(--muted); }
+.pick .b.first { border-color: var(--lamp); }
+.seg { display: flex; gap: 6px; }
+.seg .b { flex: 1; }
+#truth { font-size: 13px; }
+</style>
+<section id="door" aria-labelledby="doorT">
+  <div id="card">
+    <p class="eyebrow">Lean back · a rehearsal</p>
+    <h1 id="doorT">Woden Tabble</h1>
+    <p class="lede">The match plays itself in the mist above you. You feel it where it lands. Stop is always yours.</p>
+    <div class="seg" role="group" aria-label="What plays">
+      <button class="b" data-prog="valley" type="button" aria-pressed="true">The valley</button>
+      <button class="b" data-prog="tide" type="button" aria-pressed="false">The tide</button>
+    </div>
+    <div class="pick">
+      <button class="b first" data-role="solo" type="button"><span>Lie back here</span><small>This one screen is the mist and the table.</small></button>
+      <button class="b" data-role="mist" type="button"><span>This screen is the mist</span><small>Hang it above. Open this page on a phone for the table.</small></button>
+      <button class="b" data-role="table" type="button"><span>This screen is the table</span><small>Lay it on the body. It buzzes where a phone can.</small></button>
+    </div>
+    <p id="truth">A rehearsal: a stand-in valley and a stand-in tide, not Livloch or Slipwake themselves. Nothing here reads a body.</p>
+    <claude-share></claude-share>
+  </div>
+</section>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.hypot, TAU = Math.PI * 2, r3 = v => +(+v).toFixed(3);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed = 20261216; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+/* ---------- the contract, as the Maesage table page keeps it ---------- */
+// The four settings, in level order. A cue's level is capped by the receiver's ceiling.
+const SETS = [
+  { id: 'hush', hz: 12, col: '#8ff0d2', vib: [18, 65], n: 4 },
+  { id: 'wave', hz: 24, col: '#c4a2ff', vib: [22, 20], n: 8 },
+  { id: 'wake', hz: 40, col: '#f3cf8a', vib: [12, 13], n: 6 },
+  { id: 'knead', hz: 28, col: '#f29fb0', vib: [28, 8], n: 12 },
+];
+const QX0 = -.64, QX1 = .995, QY = .345; // the quilt, in the page's body coordinates: x runs head to foot, y is left (positive) to right
+const onQuilt = (x, y) => x >= QX0 && x <= QX1 && Math.abs(y) <= QY;
+function noGo(x, y) {
+  if (x > -.66 && x < 0 && Math.abs(y) < .026) return 'spine';
+  if (x > -.76 && x <= -.66 && Math.abs(y) < .07) return 'neck';
+  if (hyp(x + .84, y) < .12) return 'head';
+  if (Math.abs(x - .5) < .03 && Math.abs(y) < .16) return 'knee';
+  return '';
+}
+// Nothing from another screen is trusted: clamp, re-check, drop.
+function cleanCues(a) {
+  if (!Array.isArray(a)) return [];
+  return a.slice(-6).map(c => c && typeof c === 'object' ? { id: String(c.id).slice(0, 24), x: clamp(+c.x || 0, -1, 1), y: clamp(+c.y || 0, -.48, .48), set: clamp(Math.floor(+c.set || 0), 0, 3), kind: c.kind === 'decoy' ? 'decoy' : 'real', hz: clamp(+c.hz || 0, 0, 60) } : null).filter(c => c && onQuilt(c.x, c.y) && !noGo(c.x, c.y));
+}
+
+/* ---------- state ---------- */
+const S = { role: '', prog: 'valley', ceiling: 3, stopped: false, stopBy: '', sound: true, t: 0 };
+let cues = [], cueN = 0, later = [];
+function cue(x, y, set, dur, o) { cues.push({ id: 'c' + (++cueN), x, y, set, kind: 'real', age: 0, dur, vx: (o && o.vx) || 0, vy: (o && o.vy) || 0, hz: 0 }); if (cues.length > 12) cues.shift(); }
+function stepCues(dt) { for (const c of cues) { c.age += dt; c.x += c.vx * dt; c.y += c.vy * dt; } cues = cues.filter(c => c.age < c.dur); }
+const sendable = () => cues.filter(c => onQuilt(c.x, c.y) && !noGo(c.x, c.y)).slice(-6);
+const after = (s, fn) => later.push({ t: S.t + s, fn });
+
+/* ---------- the valley: a stand-in for a Livloch match in Lean back ---------- */
+const TY = [.10, 0, -.10], MID = .045, bx = s => -.11 - clamp(s, 0, 1) * .48; // threads on the back: left, middle (a pair hugging the spine, one level lower), right
+let V;
+function vReset() { V = { tr: [], waveT: [1.5, 2.7, 3.9], hero: 1, heroU: 0, house: [[3, 3, 3], [3, 3, 3]], redT: 34, redWarn: 0, red: 0, redTick: 0, nessT: 52, ness: 0, bit: false, fold: 0, foldCd: 0, over: 0, win: 0, sparks: [], hitT: [0, 0, 0], n: 0 }; }
+function vSpawn(i, side, n) { for (let k = 0; k < n; k++) V.tr.push({ i, side, s: side ? 1 + k * .04 : -k * .04, sp: .05 + rnd() * .012, ph: rnd() * TAU }); }
+function vStep(dt) {
+  if (V.over > 0) { V.over -= dt; if (V.over <= 0) vReset(); return; }
+  for (let i = 0; i < 3; i++) { V.waveT[i] -= dt; if (V.waveT[i] <= 0) { V.waveT[i] = 9; vSpawn(i, 0, 3 + (i === V.hero ? 1 : 0) + (rnd() < .35 ? 1 : 0)); vSpawn(i, 1, 3 + (rnd() < .5 ? 1 : 0)); fx({ k: 'wave', i }); } }
+  for (const u of V.tr) u.s += (u.side ? -1 : 1) * u.sp * (u.side === 0 && u.i === V.hero ? 1.25 : 1) * (V.red > 0 && u.side === 0 ? .7 : 1) * dt;
+  for (let i = 0; i < 3; i++) {
+    let a = null, b = null;
+    for (const u of V.tr) if (u.i === i) { if (!u.side && u.s >= 0 && (!a || u.s > a.s)) a = u; if (u.side && u.s <= 1 && (!b || u.s < b.s)) b = u; }
+    if (a && b && b.s - a.s < .025) { a.dead = b.dead = true; fx({ k: 'hit', i, s: (a.s + b.s) / 2 }); }
+  }
+  for (const u of V.tr) if (!u.dead) {
+    if (!u.side && u.s >= 1) { u.dead = true; if (V.house[1][u.i] > 0) { V.house[1][u.i]--; fx({ k: 'structdown', i: u.i, side: 1 }); } }
+    else if (u.side && u.s <= 0) { u.dead = true; if (V.house[0][u.i] > 0) { V.house[0][u.i]--; fx({ k: 'structdown', i: u.i, side: 0 }); } }
+  }
+  V.tr = V.tr.filter(u => !u.dead);
+  for (let side = 0; side < 2; side++) if (V.house[side].reduce((p, q) => p + q, 0) === 0 && V.over <= 0) { V.over = 7; V.win = 1 - side; fx({ k: 'over' }); }
+  V.redT -= dt; if (V.redT <= 0 && !V.redWarn && V.red <= 0) { V.redWarn = 6; V.redT = 1e9; fx({ k: 'redwarn' }); }
+  if (V.redWarn > 0) { V.redWarn -= dt; if (V.redWarn <= 0) { V.redWarn = 0; V.red = 10; V.redTick = 0; fx({ k: 'red' }); } }
+  if (V.red > 0) { V.red -= dt; V.redTick -= dt; if (V.redTick <= 0) { V.redTick = 1.4; fx({ k: 'rain' }); } if (V.red <= 0) V.redT = 55 + rnd() * 20; }
+  V.nessT -= dt; if (V.nessT <= 0 && V.ness <= 0) { V.ness = 5; V.bit = false; V.nessT = 48 + rnd() * 20; fx({ k: 'nesstell' }); }
+  if (V.ness > 0) { V.ness -= dt; if (!V.bit && V.ness < 2.6) { V.bit = true; let n = 0; for (const u of V.tr) if (n < 4 && Math.abs(u.s - .5) < .1) { u.dead = true; n++; } V.tr = V.tr.filter(u => !u.dead); fx({ k: 'nesschomp' }); } }
+  if (V.foldCd > 0) V.foldCd -= dt;
+  if (V.fold > 0) { V.fold -= dt; const fs = .1 + (1 - V.fold / 1.2) * .5; for (const u of V.tr) if (u.side && u.s < fs + .02 && u.s > fs - .07) u.dead = true; V.tr = V.tr.filter(u => !u.dead); }
+  V.heroU += ((V.hero - 1) * .5 - V.heroU) * Math.min(1, dt * 4);
+  for (const p of V.sparks) p.a += dt; V.sparks = V.sparks.filter(p => p.a < .9);
+}
+function vCall(i) { i = clamp(i | 0, 0, 2); if (V.hero !== i) { V.hero = i; fx({ k: 'call', i }); } }
+function vFold() { if (V.foldCd > 0 || V.over > 0) return; V.fold = 1.2; V.foldCd = 18; fx({ k: 'fold' }); }
+const SPOTS = [[-.59, .125], [-.44, -.095], [-.27, .092], [-.11, -.082], [-.44, .095], [-.27, -.092], [-.59, -.125], [-.11, .082]];
+
+/* ---------- the tide: a stand-in for a Slipwake ride in lean back ---------- */
+let D;
+function dReset() { D = { d: 0, v: .8, target: .8, brake: 0, nextL: 2.2, lean: 0 }; }
+const bend = z => clamp((Math.sin(z * .55) + .55 * Math.sin(z * 1.31 + 1.2)) / 1.3, -1, 1), curve = z => -(Math.cos(z * .55) / .55 + .55 * Math.cos(z * 1.31 + 1.2) / 1.31) / 1.3;
+function dStep(dt) {
+  const ahead = Math.abs(bend(D.d + .9)), want = D.target * (ahead > .8 ? .6 : 1);
+  if (ahead > .8 && D.brake <= 0 && D.v > want + .08) { D.brake = 1.5; fx({ k: 'brake' }); }
+  if (D.brake > 0) D.brake -= dt;
+  D.v += (want - D.v) * Math.min(1, dt * 1.5); D.d += D.v * dt * .6; D.lean += (bend(D.d) - D.lean) * Math.min(1, dt * 3);
+  if (D.d >= D.nextL) { D.nextL += 2.2; fx({ k: 'lantern', side: D.lean >= 0 ? 1 : -1 }); }
+  // the ride itself is one long glide across the shoulders, leaning with the route
+  let r = cues.find(c => c.id === 'ride'); if (!r) { r = { id: 'ride', x: -.59, y: 0, set: 1, kind: 'real', age: 0, dur: 1e9, vx: 0, vy: 0, hz: 24 }; cues.push(r); }
+  r.y = clamp(D.lean * .22, -.22, .22); r.hz = Math.round(18 + clamp((D.v - .4) / .8, 0, 1) * 14); r.age = 0;
+}
+
+/* ---------- events become cues, and nothing is felt that the match did not say ---------- */
+function fx(e) {
+  switch (e.k) {
+    case 'wave': if (e.i === 1) { cue(bx(0), MID, 0, 3.2, { vx: -.15 }); cue(bx(0), -MID, 0, 3.2, { vx: -.15 }); } else cue(bx(0), TY[e.i], 1, 3.2, { vx: -.15 }); ping(196 + e.i * 28, .5, .05); break;
+    case 'hit': if (S.t - V.hitT[e.i] > .8) { V.hitT[e.i] = S.t; V.n++; cue(bx(e.s), e.i === 1 ? (V.n % 2 ? MID : -MID) : TY[e.i], e.i === 1 ? 1 : 2, .5); } V.sparks.push({ i: e.i, s: e.s, a: 0 }); ping(520 + rnd() * 140, .12, .035); break;
+    case 'structdown': { const y = e.i === 1 ? MID : TY[e.i], x = bx(e.side); for (let k = 0; k < 3; k++) after(k * .22, () => cue(x, k % 2 && e.i === 1 ? -y : y, 2, .3)); V.sparks.push({ i: e.i, s: e.side, a: 0, big: true }); ping(110, .9, .08); break; }
+    case 'redwarn': for (let k = 0; k < 3; k++) after(k * 1.6, () => cue(SPOTS[k][0], SPOTS[k][1], 0, 1.1)); ping(146, 1.6, .05); break;
+    case 'rain': { const p = SPOTS[(rnd() * SPOTS.length) | 0]; cue(p[0], p[1], 0, 1.2); break; }
+    case 'nesstell': ping(73, 2.2, .07); break;
+    case 'nesschomp': cue(-.11, .082, 3, 2.6); cue(-.11, -.082, 3, 2.6); ping(55, 1.6, .1); break;
+    case 'fold': cue(-.35, .33, 1, 1.2, { vy: -.55 }); ping(392, .7, .05); break;
+    case 'call': ping(294 + e.i * 30, .25, .04); break;
+    case 'over': ping(V.win === 0 ? 262 : 98, 2.4, .08); break;
+    case 'lantern': cue(-.44, e.side * .095, 2, .5); ping(660, .5, .04); break;
+    case 'brake': cue(-.11, .082, 3, 1.5); cue(-.11, -.082, 3, 1.5); ping(90, .8, .06); break;
+  }
+}
+
+/* ---------- other screens: the platform's room where there is one, this browser's own channel where there is not ---------- */
+const Link = (() => {
+  const me = Math.random().toString(36).slice(2, 10); let mine = {}, peers = [], room = null, bc = null; const seen = new Map();
+  const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+  function push() { try { if (room) { const r = room.presence(mine); if (r && r.catch) r.catch(() => {}); } else if (bc) bc.postMessage({ me, p: mine }); } catch (err) {} }
+  function local() { peers = [...seen.values()].filter(v => performance.now() - v.t < 4000).map(v => v.p); }
+  async function boot() {
+    try { bc = new BroadcastChannel('woden-tabble'); bc.onmessage = ev => { const m = ev.data; if (!room && m && m.me !== me && m.p && typeof m.p === 'object') { seen.set(m.me, { p: m.p, t: performance.now() }); local(); } }; setInterval(() => { if (!room) { local(); push(); } }, 700); } catch (err) { bc = null; }
+    try {
+      for (let i = 0; i < 40 && !(window.claude && window.claude.use); i++) await sleep(250);
+      if (!(window.claude && window.claude.use)) return; const r = await window.claude.use('room'); if (!r) return;
+      room = r; peers = []; r.onPeers(ch => { const list = (ch && ch.peers) || []; peers = list.filter(p => p && !p.isMe && !p.sameTab && p.presence && typeof p.presence === 'object').map(p => p.presence); }); push();
+    } catch (err) {}
+  }
+  return { boot, set(p) { mine = p; push(); }, peers: () => peers, live: () => !!(room || bc) };
+})();
+const peerOf = role => { const a = Link.peers().filter(p => p.role === role); return a[a.length - 1] || null; };
+let lastPub = 0, lastSig = '', foldN = 0, seenFold = -1;
+function publish(now) {
+  if (!S.role) return;
+  const game = S.role !== 'table' && !peerOf('game') || S.role === 'mist' || S.role === 'solo';
+  const body = { role: S.role === 'table' ? 'table' : 'game', prog: S.prog, cues: null, stopped: null, ceiling: null, call: null, fold: null, speed: null };
+  if (S.role !== 'table') body.cues = sendable().map(c => ({ id: c.id, x: r3(c.x), y: r3(c.y), set: c.set, kind: c.kind, hz: c.hz || 0 }));
+  if (S.role !== 'mist') { body.stopped = S.stopped && S.stopBy === 'local'; body.ceiling = S.ceiling; body.call = V.hero; body.fold = foldN; body.speed = r3(D.target); }
+  const sig = JSON.stringify(body); if (sig === lastSig && now - lastPub < 1500) return; if (now - lastPub < 120) return;
+  lastSig = sig; lastPub = now; Link.set(body); void game;
+}
+// What another screen says, read with care. The table's screen owns Stop and the ceiling.
+function hear() {
+  const t = peerOf('table'), g = peerOf('game');
+  if (S.role !== 'table' && t) {
+    const stop = t.stopped === true; if (stop && !S.stopped) halt('remote'); else if (!stop && S.stopped && S.stopBy === 'remote') go();
+    if (S.role === 'mist') S.ceiling = clamp(Math.floor(+t.ceiling) || S.ceiling, 1, 4);
+    if (Number.isFinite(+t.call)) vCall(+t.call);
+    const f = Math.floor(+t.fold) || 0; if (seenFold < 0) seenFold = f; else if (f > seenFold) { seenFold = f; vFold(); }
+    if (Number.isFinite(+t.speed)) D.target = clamp(+t.speed, .45, 1.25);
+    if ((t.prog === 'valley' || t.prog === 'tide') && t.prog !== S.prog && S.role === 'mist') setProg(t.prog);
+  }
+  if (S.role === 'table' && g) { if ((g.prog === 'valley' || g.prog === 'tide') && g.prog !== S.prog) setProg(g.prog, true); return cleanCues(g.cues); }
+  return null;
+}
+
+/* ---------- feeling it: a buzz where the device has one, and a hum ---------- */
+let AC = null, hum = null, lastBuzz = 0;
+function audio() {
+  if (AC || !S.sound) return; try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const car = AC.createOscillator(), lfo = AC.createOscillator(), g = AC.createGain(), dep = AC.createGain(), pan = AC.createStereoPanner ? AC.createStereoPanner() : null, out = AC.createGain();
+    car.type = 'sine'; car.frequency.value = 82; lfo.frequency.value = 24; g.gain.value = 0; dep.gain.value = 0; out.gain.value = .9;
+    lfo.connect(dep); dep.connect(g.gain); car.connect(g); if (pan) { g.connect(pan); pan.connect(out); } else g.connect(out); out.connect(AC.destination); car.start(); lfo.start();
+    hum = { car, lfo, g, dep, pan };
+    const len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), ch = buf.getChannelData(0); let b = 0; for (let i = 0; i < len; i++) { b = b * .985 + (Math.random() * 2 - 1) * .015; ch[i] = b * 6; }
+    const air = AC.createBufferSource(), ag = AC.createGain(); air.buffer = buf; air.loop = true; ag.gain.value = .05; air.connect(ag); ag.connect(AC.destination); air.start(); hum.air = ag;
+  } catch (err) { AC = null; }
+}
+function ping(f, dur, vol) { if (!AC || !S.sound || S.stopped || !S.role) return; try { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .05); } catch (err) {} }
+function feel(list, now) {
+  const on = S.role && S.role !== 'mist' && !S.stopped; let top = null;
+  if (on) for (const c of list) if (c.kind === 'real' && (!top || c.set > top.set)) top = c;
+  const set = top ? Math.min(top.set, S.ceiling - 1) : 0, st = SETS[set];
+  if (hum) { const t = AC.currentTime, want = top && S.sound ? .05 + set * .028 : 0; hum.g.gain.setTargetAtTime(want, t, .08); hum.dep.gain.setTargetAtTime(want * .9, t, .08); hum.lfo.frequency.setTargetAtTime(top ? (top.hz || st.hz) : 24, t, .05); hum.car.frequency.setTargetAtTime(70 + set * 9, t, .1); if (hum.pan) hum.pan.pan.setTargetAtTime(top ? clamp(-top.y * 3, -1, 1) : 0, t, .1); hum.air.gain.setTargetAtTime(S.sound && !S.stopped ? .05 : 0, t, .3); }
+  if (top && now - lastBuzz > 460 && navigator.vibrate) { lastBuzz = now; const p = []; for (let i = 0; i < st.n && p.length < 40; i++) p.push(st.vib[0], st.vib[1]); try { navigator.vibrate(p); } catch (err) {} }
+  return top ? set : -1;
+}
+function halt(by) { S.stopped = true; S.stopBy = by; cues = []; later = []; try { navigator.vibrate && navigator.vibrate(0); } catch (err) {} showVeil(); }
+function go() { S.stopped = false; S.stopBy = ''; showVeil(); }
+function showVeil() { const own = S.stopBy === 'local'; $('#veil').hidden = !S.stopped || S.role === 'mist'; $('#resume').hidden = !own; $('#veilNote').textContent = own ? 'Lights out, nothing humming. It starts again from here.' : 'Lights out, nothing humming. It starts again from the table\u2019s screen.'; if (S.stopped && own) $('#resume').focus({ preventScroll: true }); }
+
+/* ---------- drawing ---------- */
+const mist = $('#mist'), quilt = $('#quilt'), mx = mist.getContext('2d'), qx = quilt.getContext('2d');
+const glowCache = new Map();
+function glow(col) { let g = glowCache.get(col); if (g) return g; g = document.createElement('canvas'); g.width = g.height = 64; const c = g.getContext('2d'), r = c.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, col); r.addColorStop(.25, col + 'aa'); r.addColorStop(1, col + '00'); c.fillStyle = r; c.fillRect(0, 0, 64, 64); glowCache.set(col, g); return g; }
+const dot = (c, col, x, y, r) => c.drawImage(glow(col), x - r, y - r, r * 2, r * 2);
+const fogTex = (() => { const g = document.createElement('canvas'); g.width = g.height = 256; const c = g.getContext('2d'); for (let i = 0; i < 46; i++) { const x = rnd() * 256, y = rnd() * 256, r = 20 + rnd() * 60; for (const [ox, oy] of [[0, 0], [256, 0], [-256, 0], [0, 256], [0, -256]]) { const q = c.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); q.addColorStop(0, 'rgba(201,230,255,.10)'); q.addColorStop(1, 'rgba(201,230,255,0)'); c.fillStyle = q; c.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } } return g; })();
+const ptr = { x: -1e4, y: -1e4, t: -1e4 };
+function part(x, y, R, now) { const k = clamp(1 - (now - ptr.t) / 1400, 0, 1); if (!k) return [x, y]; const dx = x - ptr.x, dy = y - ptr.y, d = hyp(dx, dy) || 1; if (d > R) return [x, y]; const p = (1 - d / R) ** 2 * R * .7 * k; return [x + dx / d * p, y + dy / d * p]; }
+function size(cv, cap) { const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, cap), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return [w, h, d]; }
+
+function drawMist(now) {
+  const [W, H] = size(mist, 1.5), d = Math.min(W, H) / 430, c = mx, t = S.t, R = Math.min(W, H) * .2;
+  c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  if (S.stopped) return;
+  c.globalCompositeOperation = 'lighter';
+  if (S.prog === 'valley') {
+    const P = (u, s) => part(W / 2 + u * W * .42 * (1 - .55 * s), H * (.93 - .8 * Math.pow(clamp(s, -.1, 1.1), .85)), R, now), K = s => (1 - .58 * clamp(s, 0, 1)) * d;
+    for (let i = 0; i < 3; i++) { const u = (i - 1) * .5; c.beginPath(); for (let k = 0; k <= 24; k++) { const [x, y] = P(u, k / 24); k ? c.lineTo(x, y) : c.moveTo(x, y); } c.strokeStyle = i === V.hero ? 'rgba(243,207,138,.5)' : 'rgba(201,230,255,.22)'; c.lineWidth = (i === V.hero ? 2.4 : 1.4) * d; c.stroke(); c.strokeStyle = 'rgba(201,230,255,.06)'; c.lineWidth = 9 * d; c.stroke(); }
+    for (let side = 0; side < 2; side++) for (let i = 0; i < 3; i++) for (let k = 0; k < V.house[side][i]; k++) { const [x, y] = P((i - 1) * .5, side ? 1.03 + k * .03 : -.03 - k * .035); if (side) { c.strokeStyle = 'rgba(201,230,255,.8)'; c.lineWidth = 1.5 * d; c.strokeRect(x - 5 * K(1), y - 5 * K(1), 10 * K(1), 10 * K(1)); } else dot(c, '#f3cf8a', x, y, 15 * d); }
+    for (const u of V.tr) { if (u.s < -.02 || u.s > 1.02) continue; const [x, y] = P((u.i - 1) * .5 + Math.sin(u.ph + t * 3) * .012, u.s), k = K(u.s); if (u.side) { dot(c, '#c9e6ff', x, y, 7 * k); c.beginPath(); c.moveTo(x, y - 9 * k); c.lineTo(x + 5 * k, y + 4 * k); c.lineTo(x - 5 * k, y + 4 * k); c.closePath(); c.strokeStyle = 'rgba(201,230,255,.95)'; c.lineWidth = 1.3 * d; c.stroke(); } else { dot(c, '#f3cf8a', x, y, 11 * k); c.fillStyle = '#fff6df'; c.beginPath(); c.arc(x, y, 2.2 * k, 0, TAU); c.fill(); } }
+    { const [x, y] = P(V.heroU, .3), k = K(.3); dot(c, '#ffb48a', x, y, 30 * k); c.strokeStyle = 'rgba(255,220,180,.9)'; c.lineWidth = 2 * d; c.beginPath(); c.arc(x, y, 9 * k + Math.sin(t * 2) * d, 0, TAU); c.stroke(); }
+    for (const p of V.sparks) { const [x, y] = P((p.i - 1) * .5, p.s), k = K(p.s), a = 1 - p.a / .9; c.strokeStyle = 'rgba(255,246,223,' + (a * .9).toFixed(3) + ')'; c.lineWidth = 1.5 * d; c.beginPath(); c.arc(x, y, (p.big ? 26 : 10) * k * (.3 + p.a * 1.6), 0, TAU); c.stroke(); if (p.big) dot(c, '#f3cf8a', x, y, 60 * k * a); }
+    if (V.fold > 0) { const s = .1 + (1 - V.fold / 1.2) * .5; c.beginPath(); const a = P(-.62, s), b = P(.62, s); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.strokeStyle = 'rgba(196,162,255,.9)'; c.lineWidth = 3 * d; c.stroke(); c.strokeStyle = 'rgba(196,162,255,.18)'; c.lineWidth = 16 * d; c.stroke(); }
+    if (V.ness > 0) { const q = 1 - V.ness / 5; for (let k = 0; k < 9; k++) { const u = -.9 + q * 1.8 - k * .06, [x, y] = P(u, .5 + Math.sin(u * 9 + t * 2) * .035); dot(c, '#8ff0d2', x, y, (26 - k * 2) * K(.5)); } }
+    if (V.redWarn > 0 || V.red > 0) { const a = V.red > 0 ? Math.min(1, (10 - V.red) * .8, V.red * .8) : (1 - V.redWarn / 6) * .35; c.strokeStyle = 'rgba(255,90,77,' + (a * .75).toFixed(3) + ')'; c.lineWidth = 1.3 * d; c.beginPath(); for (let k = 0; k < (V.red > 0 ? 44 : 12); k++) { const x = ((k * .618034 + t * .02) % 1) * (W + 80) - 40, y = ((k * .381966 + t * (.42 + (k % 7) * .05)) % 1) * (H + 60) - 30; c.moveTo(x, y); c.lineTo(x - 5 * d, y + 20 * d); } c.stroke(); }
+    if (V.over > 0) { const [x, y] = P(0, V.win === 0 ? 1 : 0); dot(c, V.win === 0 ? '#f3cf8a' : '#c9e6ff', x, y, Math.min(W, H) * .5 * (1 - V.over / 7 + .15)); }
+  } else {
+    const y0 = H * .3, N = 30, span = 3.2, c0 = curve(D.d);
+    dot(c, '#c9e6ff', W * .78, H * .14, Math.min(W, H) * .09); c.fillStyle = 'rgba(233,245,239,.9)'; c.beginPath(); c.arc(W * .78, H * .14, Math.min(W, H) * .022, 0, TAU); c.fill();
+    const edge = (z, sgn) => { const q = 1 - z, y = y0 + (H - y0) * Math.pow(q, 1.7), x = W / 2 + clamp((curve(D.d + z * span) - c0 - bend(D.d) * z * span) * .075, -.3, .3) * W + sgn * (W * .36 * Math.pow(q, 1.25) + 3 * d); return part(x, y, R, now); };
+    for (const sgn of [-1, 1]) { c.beginPath(); for (let k = 0; k <= N; k++) { const [x, y] = edge(k / N, sgn); k ? c.lineTo(x, y) : c.moveTo(x, y); } c.strokeStyle = 'rgba(143,240,210,.75)'; c.lineWidth = 2 * d; c.stroke(); c.strokeStyle = 'rgba(143,240,210,.1)'; c.lineWidth = 12 * d; c.stroke(); }
+    for (let k = 0; k < 14; k++) { const z = 1 - ((D.d * .9 + k / 14) % 1), a = edge(z, -1), b = edge(z, 1); c.strokeStyle = 'rgba(201,230,255,' + (.05 + (1 - z) * .16).toFixed(3) + ')'; c.lineWidth = d; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    for (let L = D.nextL; L < D.d + span; L += 2.2) { const z = (L - D.d) / span, a = edge(z, -1), b = edge(z, 1), k = 1 - z; dot(c, '#f3cf8a', a[0], a[1] - 30 * k * d, 26 * k * d + 3); dot(c, '#f3cf8a', b[0], b[1] - 30 * k * d, 26 * k * d + 3); c.strokeStyle = 'rgba(243,207,138,' + (.25 + k * .5).toFixed(3) + ')'; c.lineWidth = 1.5 * d; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo((a[0] + b[0]) / 2, a[1] - 110 * k * d, b[0], b[1]); c.stroke(); }
+    const [sx, sy] = part(W / 2 + D.lean * W * .05, H * .86, R, now); c.save(); c.translate(sx, sy); c.rotate(D.lean * .38); dot(c, '#ffb48a', 0, 0, 34 * d); c.strokeStyle = '#fff6df'; c.lineWidth = 2.4 * d; c.beginPath(); c.moveTo(-15 * d, 9 * d); c.lineTo(0, -15 * d); c.lineTo(15 * d, 9 * d); c.stroke(); c.strokeStyle = 'rgba(201,230,255,.35)'; c.lineWidth = d; c.beginPath(); c.moveTo(-9 * d, 13 * d); c.lineTo(-22 * d, 54 * d); c.moveTo(9 * d, 13 * d); c.lineTo(22 * d, 54 * d); c.stroke(); c.restore();
+    if (D.brake > 0) { c.strokeStyle = 'rgba(242,159,176,' + (D.brake / 1.5 * .7).toFixed(3) + ')'; c.lineWidth = 3 * d; c.beginPath(); c.arc(sx, sy, 28 * d, .2, Math.PI - .2); c.stroke(); }
+  }
+  c.globalAlpha = .34; const F = 256 * Math.max(2, d * 1.6), o = calm ? 0 : (t * 9 * d) % F; for (let x = -F; x < W + F; x += F) for (let y = -F + o; y < H; y += F) c.drawImage(fogTex, x + Math.sin(t * .1) * 24 * d, y, F, F); c.globalAlpha = 1;
+}
+
+let patch = null;
+function drawQuilt(list, top, now) {
+  const [W, H, d] = size(quilt, 2); if (W < 60 || H < 60) return; const c = qx, tall = H >= W, Lx = tall ? H : W, Sx = tall ? W : H, pad = 10 * d, X0 = -1, X1 = 1.03;
+  const k = Math.min((Lx - 2 * pad) / (X1 - X0), (Sx - 2 * pad) / .84), ox = (Lx - (X1 - X0) * k) / 2 - X0 * k, oy = Sx / 2, P = (x, y) => tall ? [oy - y * k, ox + x * k] : [ox + x * k, oy + y * k];
+  const box = (x0, y0, x1, y1, r) => { const a = P(x0, y0), b = P(x1, y1), x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]); c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r * k); else c.rect(x, y, w, h); };
+  c.globalCompositeOperation = 'source-over'; c.fillStyle = '#07110f'; c.fillRect(0, 0, W, H);
+  box(X0 + .01, -.4, X1 - .01, .4, .05); c.fillStyle = '#0a1716'; c.fill(); c.strokeStyle = '#1b332f'; c.lineWidth = d; c.stroke();
+  { const [x, y] = P(-.84, 0); c.beginPath(); c.arc(x, y, .085 * k, 0, TAU); c.strokeStyle = '#27443f'; c.lineWidth = .028 * k; c.stroke(); }
+  box(QX0, -QY, QX1, QY, .04); c.fillStyle = '#0f1d1c'; c.fill();
+  if (!patch) { patch = []; let q = 7; for (let i = 0; i < 15; i++) for (let j = 0; j < 6; j++) { q = (q * 1103515245 + 12345) & 0x7fffffff; patch.push(q / 0x7fffffff); } }
+  { const w = (QX1 - QX0) / 15, h = 2 * QY / 6; let n = 0; for (let i = 0; i < 15; i++) for (let j = 0; j < 6; j++) { const v = patch[n++]; if (v > .5) { box(QX0 + i * w + .004, -QY + j * h + .004, QX0 + (i + 1) * w - .004, -QY + (j + 1) * h - .004, .01); c.fillStyle = 'rgba(201,230,255,' + ((v - .5) * .05).toFixed(3) + ')'; c.fill(); } } }
+  c.strokeStyle = '#27443f'; c.lineWidth = d; c.setLineDash([4 * d, 5 * d]);
+  { const a = P(-.66, 0), b = P(0, 0); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); const e = P(.5, -.16), f = P(.5, .16); c.beginPath(); c.moveTo(e[0], e[1]); c.lineTo(f[0], f[1]); c.stroke(); } c.setLineDash([]);
+  if (S.prog === 'valley') for (const y of [TY[0], MID, -MID, TY[2]]) { const a = P(bx(0), y), b = P(bx(1), y); c.strokeStyle = 'rgba(201,230,255,.12)'; c.lineWidth = d; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+  for (let r = 0, y = -.31; y < QY - .02; y += .062, r++) for (let x = QX0 + .035 + (r % 2 ? .035 : 0); x < QX1 - .02; x += .07) { let b = 0, col = null; for (const q of list) { const dd = (x - q.x) ** 2 + (y - q.y) ** 2, g = Math.exp(-dd / .0085); if (g > b) { b = g; col = SETS[Math.min(q.set, S.ceiling - 1)].col; } } const p = P(x, y); c.fillStyle = b > .08 ? col : '#1d3531'; c.globalAlpha = b > .08 ? .25 + b * .75 : 1; c.beginPath(); c.arc(p[0], p[1], (1.3 + b * 2.6) * d, 0, TAU); c.fill(); } c.globalAlpha = 1;
+  c.globalCompositeOperation = 'lighter';
+  for (const q of list) { const set = Math.min(q.set, S.ceiling - 1), st = SETS[set], [x, y] = P(q.x, q.y), pulse = .5 + .5 * Math.sin(now / 1000 * (q.hz || st.hz) * .5); dot(c, st.col, x, y, (.07 + set * .012) * k * (.85 + pulse * .25)); c.strokeStyle = c.fillStyle = '#ffffff'; c.lineWidth = 1.6 * d; const g = 5 * d; c.beginPath();
+    if (set === 0) { c.arc(x, y, g * .55, 0, TAU); c.fill(); }
+    else if (set === 1) { for (let i = -8; i <= 8; i++) { const px = x + i * g * .22, py = y + Math.sin(i * .78) * g * .6; i === -8 ? c.moveTo(px, py) : c.lineTo(px, py); } c.stroke(); }
+    else if (set === 2) { for (const [ax, ay] of [[0, -1], [-.9, .7], [.9, .7]]) { c.moveTo(x + ax * g + g * .36, y + ay * g); c.arc(x + ax * g, y + ay * g, g * .36, 0, TAU); } c.fill(); }
+    else { c.arc(x, y, g * 1.15, 0, TAU); c.stroke(); c.beginPath(); c.arc(x, y, g * .34, 0, TAU); c.fill(); }
+    if (q.set > set) { c.beginPath(); c.moveTo(x - g * 1.6, y - g * 1.9); c.lineTo(x + g * 1.6, y - g * 1.9); c.stroke(); } }
+  if (S.stopped) { c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(7,17,15,.7)'; c.fillRect(0, 0, W, H); }
+  void top;
+}
+
+/* ---------- the loop ---------- */
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = clamp((now - last) / 1000 || 0, 0, .05); last = now;
+  let list = hear();
+  const following = S.role === 'table' && list;
+  if (!S.stopped && !following) { S.t += dt; for (const e of later.filter(e => e.t <= S.t)) e.fn(); later = later.filter(e => e.t > S.t); if (S.prog === 'valley') vStep(dt); else dStep(dt); stepCues(dt); }
+  if (!following) list = sendable();
+  const top = feel(list, now);
+  if (S.role !== 'table') drawMist(now);
+  if (S.role === 'solo' || S.role === 'table') drawQuilt(list, top, now);
+  publish(now);
+  if (S.role && S.role !== 'mist') { const peer = peerOf(S.role === 'table' ? 'game' : 'table'); $('#linked').textContent = peer ? 'linked' : S.role === 'table' ? 'alone: its own rehearsal' : ''; }
+}
+
+/* ---------- controls ---------- */
+function setProg(p, quiet) { if (p !== 'valley' && p !== 'tide') return; S.prog = p; cues = []; later = []; $('#valleyCtl').hidden = p !== 'valley'; $('#tideCtl').hidden = p !== 'tide'; $('#prog').textContent = p === 'valley' ? 'Tide' : 'Valley'; $$('[data-prog]').forEach(b => b.setAttribute('aria-pressed', b.dataset.prog === p)); if (!quiet) save(); }
+function setCeil(v) { S.ceiling = clamp(v, 1, 4); $('#ceilOut').textContent = S.ceiling + ' of 4'; save(); }
+function calls() { $$('[data-call]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.call === V.hero)); $('#fold').disabled = V.foldCd > 0; }
+function enter(role) {
+  S.role = role; document.body.dataset.role = role; $('#door').hidden = true; $('#table').hidden = role === 'mist'; seenFold = -1;
+  audio(); if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  try { if (navigator.vibrate && role !== 'mist') navigator.vibrate(30); } catch (err) {}
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); } catch (err) {}
+  showVeil(); save();
+}
+function leave() { S.role = ''; delete document.body.dataset.role; $('#door').hidden = false; $('#table').hidden = true; S.stopped = false; S.stopBy = ''; cues = []; try { navigator.vibrate && navigator.vibrate(0); } catch (err) {} if (hum) { hum.g.gain.value = 0; hum.dep.gain.value = 0; hum.air.gain.value = 0; } Link.set({ role: null, cues: null, stopped: null, ceiling: null, call: null, fold: null, speed: null, prog: null }); save(); }
+$$('[data-role]').forEach(b => b.addEventListener('click', () => enter(b.dataset.role)));
+$$('[data-prog]').forEach(b => b.addEventListener('click', () => setProg(b.dataset.prog)));
+$$('[data-call]').forEach(b => b.addEventListener('click', () => { vCall(+b.dataset.call); calls(); }));
+$('#fold').addEventListener('click', () => { foldN++; vFold(); calls(); });
+$('#slower').addEventListener('click', () => { D.target = clamp(D.target - .15, .45, 1.25); });
+$('#faster').addEventListener('click', () => { D.target = clamp(D.target + .15, .45, 1.25); });
+$('#stop').addEventListener('click', () => halt('local'));
+$('#resume').addEventListener('click', go);
+$('#ceilDn').addEventListener('click', () => setCeil(S.ceiling - 1));
+$('#ceilUp').addEventListener('click', () => setCeil(S.ceiling + 1));
+$('#prog').addEventListener('click', () => setProg(S.prog === 'valley' ? 'tide' : 'valley'));
+$('#sound').addEventListener('click', () => { S.sound = !S.sound; $('#sound').setAttribute('aria-pressed', S.sound); if (S.sound) { audio(); if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); } save(); });
+$('#full').addEventListener('click', () => { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); } catch (err) {} });
+$('#leave').addEventListener('click', leave);
+addEventListener('keydown', e => { if (e.key === 'Escape' && S.role && S.role !== 'mist' && !S.stopped) halt('local'); });
+// A hand through the mist parts it, and it closes again.
+mist.addEventListener('pointermove', e => { const r = mist.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width * mist.width; ptr.y = (e.clientY - r.top) / r.height * mist.height; ptr.t = performance.now(); });
+mist.addEventListener('pointerdown', e => { const r = mist.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width * mist.width; ptr.y = (e.clientY - r.top) / r.height * mist.height; ptr.t = performance.now(); });
+$('#out').addEventListener('click', leave);
+setInterval(calls, 400);
+
+/* ---------- carry on across a reload ---------- */
+const hot = window.claude && window.claude.hot;
+function save() { try { if (hot && hot.snapshot) hot.snapshot(() => ({ prog: S.prog, ceiling: S.ceiling, sound: S.sound })); } catch (err) {} }
+function start(d) { d = d || {}; vReset(); dReset(); setProg(d.prog === 'tide' ? 'tide' : 'valley', true); S.ceiling = clamp(Math.floor(+d.ceiling) || 3, 1, 4); $('#ceilOut').textContent = S.ceiling + ' of 4'; if (d.sound === false) { S.sound = false; $('#sound').setAttribute('aria-pressed', false); } Link.boot(); requestAnimationFrame(frame); }
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
